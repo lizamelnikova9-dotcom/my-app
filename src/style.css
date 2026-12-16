@@ -1,0 +1,842 @@
+:root {
+  --text: #1f2328;
+  --muted: #59636e;
+  --background: #fbf8f3;
+  --card: #ffffff;
+  --border: #e3ddd2;
+  --accent: #1f5fbf;
+  --accent-soft: #e6eefb;
+  --accent-hover: #174b99;
+  --expression-button: #4f7d49;
+  --meaning: #1f4e8c;
+  --expression-background: #edf3ea;
+  --expression-line: #6f9a68;
+  --example-background: #fffad6;
+  --example-line: #dcc24f;
+  --example-text: #a06c00;
+  --note-background: #eceef1;
+  --tap-line: #1f5fbf;
+  /* The missing-period dot: a light blue outside, a dark navy centre (Liza). */
+  --period-line: #7ab8e8;
+  --period-text: #0d4a7a;
+  --period-background: #e3f0fb;
+  /* Word check (Liza picked coral orange): its own colour, unlike every other box. */
+  --mixup-line: #ef6f45;
+  --mixup-background: #ffe3d6;
+  --mixup-text: #b2401c;
+  --grammar-line: #8a6cc4;
+  --grammar-text: #5f45a0;
+  --grammar-background: #d3c3f1;
+  --crossed-line: #8f1d33;
+  --grammar-highlight: #f1ebfa;
+  --grammar-word: #e6dcf7;
+  --grammar-hover: #c4b0ec;
+  --grammar-fix-text: #3d2f66;
+  --check-text: #c0688a;
+  --spelling-highlight: #fcf0f5;
+  --spelling-line: #d996b1;
+  --suggestion-background: #fbe4ee;
+  --suggestion-hover: #f7d3e1;
+  --suggestion-text: #3d3a3c;
+  --error: #b42318;
+
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: var(--text);
+  /* Soft confetti dots and squiggles on the beige, so it's fun for kids too (Liza picked it from
+     five previews, 2026-11-28, and asked for it less intense). The white cards stay clean. */
+  background: var(--background)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200' opacity='0.5'%3E%3Ccircle cx='20' cy='30' r='3.5' fill='%23f7a8c4'/%3E%3Ccircle cx='130' cy='20' r='3' fill='%239cc7f0'/%3E%3Ccircle cx='85' cy='105' r='4' fill='%23ffd76a'/%3E%3Ccircle cx='170' cy='140' r='3.5' fill='%23a8dcb0'/%3E%3Ccircle cx='40' cy='170' r='3' fill='%23c6b2f0'/%3E%3Cpath d='M140 75q6-8 12 0t12 0' fill='none' stroke='%23ffbe9a' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M70 185q6-8 12 0t12 0' fill='none' stroke='%239cc7f0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+}
+
+/* The intro, the label and the text box's edge are dark enough to stand out on the confetti
+   (Liza, 2026-11-28: "more visible"). */
+.intro {
+  margin: 0 0 1.5rem;
+  color: var(--text);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+form > button {
+  margin-top: 0.75rem;
+  padding: 0.7rem 1.4rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.input-error {
+  margin: 0.5rem 0 0;
+  color: var(--error);
+}
+
+#reader {
+  margin-top: 2rem;
+}
+
+.sentence {
+  margin-bottom: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.sentence-words {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  line-height: 2.4;
+}
+
+/* Each word sits in a small column: the word on top, its meaning (once shown) underneath. */
+.word {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: baseline;
+  line-height: 1.4;
+}
+
+/* A flat blue line under each word or expression shows it can be tapped. Words and expressions
+   look the same (Liza found the double line under expressions weird, and rounded ends too curvy);
+   an expression's line simply runs under all its words. */
+.word-button,
+.expression-button {
+  padding: 0.1rem 0.15rem;
+  border: none;
+  border-bottom: 2px solid var(--tap-line);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* A tapped word's line gets thicker (one pixel less padding keeps the text from moving). */
+.word-button[aria-expanded="true"],
+.expression-button[aria-expanded="true"] {
+  padding-bottom: calc(0.1rem - 1px);
+  border-bottom-width: 3px;
+}
+
+@media (hover: hover) {
+  .word-button:hover,
+  .expression-button:hover {
+    background: var(--accent-soft);
+  }
+}
+
+.word-meaning {
+  max-width: 9rem;
+  color: var(--meaning);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* An explanation like "артикль" in a grey bubble, so it doesn't look like a translation. */
+.meaning-note {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--note-background);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+/* Under a sentence's translation when the translator seems wrong about a word the app is sure
+   of: "⚠ The translator may be wrong here: “fired” means уволить." */
+.translation-warning {
+  display: block;
+  width: fit-content;
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--example-background);
+  color: var(--example-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-size: 0.85rem;
+}
+
+.expression-meaning {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--expression-line);
+  border-radius: 0.25rem;
+  background: var(--expression-background);
+}
+
+.expression-meaning p {
+  margin: 0.2rem 0;
+}
+
+/* A small grey tip under the meanings explaining what an expression is. */
+.expression-meaning .expression-tip {
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* All meanings on one line, numbered; each meaning wraps to the next line as a whole. */
+.expression-meanings {
+  color: var(--meaning);
+  font-size: 1.05rem;
+}
+
+.expression-fitting,
+.expression-option {
+  display: inline-block;
+  margin-right: 1.25rem;
+}
+
+.expression-meaning .expression-unsure {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+/* Buttons phrased as questions: nothing appears until the reader decides to look. */
+/* The buttons that open more ("See … used in another sentence?", "Translate sentence") are filled,
+   with a soft shadow and a ▾ that flips to ▴ once open, so they clearly look pressable (classmates
+   hesitated over the outlined ones and found them hard to see). */
+.question-button,
+.sentence-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: none;
+  border-radius: 999px;
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  transition:
+    background 0.15s,
+    transform 0.1s;
+}
+
+.question-button::after,
+.sentence-button::after {
+  content: "▾";
+  font-size: 0.85em;
+  transition: transform 0.15s;
+}
+
+.question-button[aria-expanded="true"]::after,
+.sentence-button[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+.question-button:active,
+.sentence-button:active {
+  transform: translateY(1px);
+}
+
+/* The example question looks like the fix buttons (white, with a border and text in its box's
+   color), so the app's buttons look like one family (Liza); the ▾ and shadow keep it pressable. */
+.question-button {
+  margin-top: 0.6rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--expression-line);
+  background: var(--card);
+  color: var(--expression-button);
+  box-shadow: 0 1px 2px rgb(79 125 73 / 0.18);
+}
+
+.question-button:hover,
+.question-button:focus-visible {
+  background: var(--expression-background);
+}
+
+.expression-meaning .example-area {
+  margin-top: 0.75rem;
+}
+
+/* The example sentence gets its own lemon yellow, so it stands apart from the green expression box
+   and isn't mistaken for a purple grammar tip (Liza's choice). */
+.example {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--example-line);
+  border-radius: 0.25rem;
+  background: var(--example-background);
+}
+
+/* "👀 Example" heading on the yellow box, in a warm honey gold (not greenish, Liza). */
+.expression-meaning .example-label {
+  margin: 0 0 0.3rem;
+  color: var(--example-text);
+  font-size: 0.85rem;
+}
+
+.example-label-word {
+  font-weight: 600;
+}
+
+/* The English example and its translation look the same; only the expression stands out. */
+.expression-meaning .example-english {
+  margin-top: 0;
+}
+
+.example-english,
+.example-russian {
+  font-size: 1.05rem;
+}
+
+/* The expression inside an example, in both languages. */
+.example-highlight {
+  color: var(--meaning);
+}
+
+.expression-meaning .example-credit {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.sentence-button {
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+}
+
+.sentence-button:hover,
+.sentence-button:focus-visible {
+  background: var(--accent-hover);
+}
+
+.sentence-meaning {
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  color: var(--meaning);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.failed {
+  color: var(--error);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* A sentence with a word that looks misspelled: the word is highlighted, with a note and
+   suggested fixes under it. */
+/* Every box marks its word the same way: a soft bubble in the box's colour, with no line under
+   it (Liza: "highlighted and not underlined for every popup"). Pink for spelling, coral for a word
+   check, purple for grammar. */
+.misspelled,
+.mixup-word,
+.grammar-word {
+  padding: 0.05rem 0.5rem;
+  border-bottom: none;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.misspelled {
+  background: var(--suggestion-background);
+}
+
+.mixup-word {
+  background: var(--mixup-background);
+}
+
+.grammar-word {
+  background: var(--grammar-word);
+}
+
+/* Spelling problems sit on one soft pink card, a row each, laid out like the grammar card so the
+   two look even (Liza): "✨ Spelling · check it in the book   scool → [school]". */
+.spelling-tips {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.8rem;
+  background: var(--spelling-highlight);
+}
+
+.spelling-tip {
+  margin: 0.15rem 0;
+  color: var(--check-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-size: 0.9rem;
+}
+
+.spelling-label {
+  font-weight: 600;
+}
+
+.spelling-wrong {
+  margin-left: 0.6rem;
+  color: var(--muted);
+}
+
+/* Word checks sit on one soft coral card, a row each, like the spelling and grammar cards
+   (Liza: uniform). */
+.mixup-tips {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.8rem;
+  background: var(--mixup-background);
+}
+
+.mixup-hint {
+  margin: 0.15rem 0;
+  color: var(--mixup-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-size: 0.9rem;
+}
+
+.mixup-label {
+  font-weight: 600;
+}
+
+.mixup-wrong {
+  margin-left: 0.6rem;
+  color: var(--muted);
+}
+
+/* A missing period is a sky-blue dot with a darker centre, on the line where the period goes,
+   not a box (Liza: a small thing shouldn't look like a major issue, and it should look like a dot
+   but different, and tappable). It stays still (Liza: no flashing). So it isn't taken for a
+   highlight, it looks like a button (Liza picked all three from a preview): raised with a
+   shadow, it grows and says "Missing period?" on hover, and presses in when tapped. The button is a
+   bigger invisible square, so the dot is easy to tap. */
+.period-dot {
+  position: relative;
+  display: inline-block;
+  width: 1.05em;
+  height: 1em;
+  padding: 0;
+  border: none;
+  background: none;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+
+.period-dot::after {
+  position: absolute;
+  bottom: -0.35em;
+  left: 0.1em;
+  width: 0.7em;
+  height: 0.7em;
+  background: radial-gradient(circle, var(--period-text) 0 38%, var(--period-line) 42%);
+  border-radius: 50%;
+  box-shadow:
+    0 2px 3px rgb(13 74 122 / 0.45),
+    inset 0 -1px 1px rgb(0 0 0 / 0.15);
+  content: "";
+  transform-origin: center bottom;
+  transition: transform 0.15s ease;
+}
+
+.period-dot:hover::after,
+.period-dot:focus-visible::after {
+  background: var(--period-text);
+  transform: scale(1.3);
+}
+
+.period-dot:active::after {
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+  transform: translateY(1px);
+}
+
+/* After a question the missing mark is a "?" in the dot's colors (Liza: the dot looked like a
+   period, then turned into "?"), and so is a "!" or "…": navy with a light blue outline, like the dot's navy center and
+   light blue ring, raised with the same shadow. It sits on the line, since a "?" is tall. */
+.period-dot.shown-mark::after {
+  bottom: -0.12em;
+  left: 0.12em;
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--period-text);
+  content: attr(data-mark);
+  font-size: 1.3em;
+  font-weight: 800;
+  line-height: 1;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 3px rgb(13 74 122 / 0.45);
+  -webkit-text-stroke: 0.16em var(--period-line);
+}
+
+/* The button grows to fit its mark, so a wide one ("…", or `?"` after a quote) keeps the space
+   before the next word instead of running into it (Liza: "one big clump", 2026-11-28). */
+.period-dot.shown-mark {
+  width: auto;
+  padding: 0 0.1em;
+}
+
+.period-dot.shown-mark::after {
+  position: relative;
+  top: -0.18em;
+  bottom: auto;
+  left: auto;
+  display: block;
+}
+
+.period-dot.shown-mark:hover::after,
+.period-dot.shown-mark:focus-visible::after {
+  background: none;
+  -webkit-text-stroke-color: var(--period-text);
+}
+
+.period-dot.shown-mark:active::after {
+  box-shadow: none;
+  text-shadow: none;
+}
+
+/* The choices a tapped dot opens next to itself, in the sentence: (.) (;) (nothing missing), sky blue like
+   all punctuation fixes (Liza picked this from five previews, 2026-11-16: quiet until tapped,
+   right where the mark goes): (.) (;) (nothing missing). */
+.period-choices {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  margin: 0 0.2rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 999px;
+  background: var(--period-background);
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.period-choice {
+  min-width: 2.2rem;
+  min-height: 2.2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--period-line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--period-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(13 74 122 / 0.15);
+}
+
+.period-choice:hover,
+.period-choice:focus-visible {
+  background: var(--period-background);
+}
+
+/* "nothing missing" isn't a fix, so it's plainer and smaller, and its two words stay together. */
+.period-choice.as-typed {
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The hover label: "Missing period?", "Missing question mark?" and the like, or "Add space". */
+.period-dot::before,
+.space-mark::before {
+  position: absolute;
+  bottom: 1.3em;
+  left: 50%;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.4rem;
+  background: var(--period-text);
+  color: white;
+  content: attr(data-label);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.15s ease;
+}
+
+.period-dot:hover::before,
+.period-dot:focus-visible::before,
+.space-mark:hover::before,
+.space-mark:focus-visible::before {
+  opacity: 1;
+}
+
+/* A missing space ("farmshe") is a space highlighted in blue between the two words (Liza): a
+   short flat bar low on the line, like a space bar (Liza: horizontal). Raised like the period
+   dot, it grows on hover, says "Add space", and presses in when tapped. */
+.stuck-word {
+  white-space: nowrap;
+}
+
+.space-mark {
+  position: relative;
+  display: inline-block;
+  width: 0.9em;
+  height: 0.32em;
+  margin: 0 0.1em;
+  padding: 0;
+  border: none;
+  border-radius: 0.16em;
+  background: var(--period-line);
+  box-shadow:
+    0 2px 3px rgb(13 74 122 / 0.45),
+    inset 0 -1px 1px rgb(0 0 0 / 0.15);
+  vertical-align: -0.2em;
+  transform-origin: center bottom;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.space-mark:hover,
+.space-mark:focus-visible {
+  background: var(--period-text);
+  transform: scale(1.25);
+}
+
+.space-mark:active {
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .period-dot::after,
+  .period-dot::before,
+  .space-mark,
+  .space-mark::before {
+    transition: none;
+  }
+}
+
+/* A grammar tip: "💡 Grammar · Present Simple: … go → goes" in purple, the app's color for
+   learning (like the example sentences). */
+/* The tips sit on one soft purple card with rounded corners, between a box and a pill (Liza's
+   choice), each tip on its own row. */
+.grammar-tips {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.8rem;
+  background: var(--grammar-highlight);
+}
+
+.grammar-hint {
+  margin: 0.15rem 0;
+  color: var(--grammar-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-size: 0.9rem;
+}
+
+.grammar-label {
+  font-weight: 600;
+}
+
+/* A word in an example that shouldn't be there, crossed out with a thick burgundy line: "must ~~to~~ go" (Liza). */
+.grammar-rule s {
+  text-decoration-color: var(--crossed-line);
+  text-decoration-thickness: 3px;
+}
+
+/* The highlighted part of an example: the "s" in "goes" (Liza). */
+.grammar-rule strong {
+  font-weight: 700;
+  color: var(--grammar-fix-text);
+}
+
+/* The word as typed, before the arrow: "book → books". */
+.grammar-wrong {
+  margin-left: 0.6rem;
+  color: var(--muted);
+}
+
+/* The fix ("goes") looks like the app's other buttons (like "Translate sentence"), in purple, so
+   it's clearly something to tap rather than just the right answer. */
+.grammar-fix-button {
+  margin-left: 0.4rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--grammar-line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--grammar-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(95 69 160 / 0.15);
+}
+
+.grammar-fix-button:hover,
+.grammar-fix-button:focus-visible {
+  background: var(--grammar-background);
+}
+
+/* The suggested word is a coral-outlined button, the word check's own color, so it isn't
+   mistaken for a pink spelling fix; its shape matches the other fix buttons. */
+.hint-button {
+  margin-left: 0.4rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--mixup-line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--mixup-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(239 111 69 / 0.15);
+}
+
+.hint-button:hover,
+.hint-button:focus-visible {
+  background: var(--mixup-background);
+}
+
+/* Suggested fixes are buttons like the grammar fix, in pink: white, with a pink border. */
+.suggestion-button {
+  margin-left: 0.4rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--spelling-line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--check-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(192 104 138 / 0.15);
+}
+
+.suggestion-button:hover,
+.suggestion-button:focus-visible {
+  background: var(--suggestion-background);
+}
+
+/* Translate with a period still missing: a bubble beside the button, so it never covers the dot, like the dot's "Add period",
+   on pointing or for a few seconds after a tap, and the dot pulses once so it's easy to find
+   (Liza: a notice, not a box below). */
+.sentence-button[data-waiting] {
+  position: relative;
+}
+
+.sentence-button[data-waiting]::before {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.6rem);
+  z-index: 1;
+  width: max-content;
+  max-width: min(17rem, 46vw);
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--period-text);
+  color: white;
+  content: attr(data-waiting);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease;
+}
+
+.sentence-button[data-waiting]:hover::before,
+.sentence-button[data-waiting]:focus-visible::before,
+.sentence-button.show-waiting::before {
+  opacity: 1;
+}
+
+.period-dot.pulse::after {
+  animation: period-pulse 0.5s ease-in-out 2;
+}
+
+@keyframes period-pulse {
+  50% {
+    transform: scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .period-dot.pulse::after {
+    animation: none;
+  }
+}
